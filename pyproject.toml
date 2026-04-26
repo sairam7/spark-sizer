@@ -9,16 +9,28 @@ description = "Estimate ideal Spark configuration from PySpark scripts and data 
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
-keywords = ["spark", "pyspark", "configuration", "sizing", "performance"]
+keywords = ["spark", "pyspark", "configuration", "sizing", "performance", "tuning"]
+authors = [
+    { name = "Saira Melangovan", email = "sairamelango@gmail.com" }
+]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Topic :: Database",
     "Topic :: System :: Distributed Computing",
+    "Topic :: Software Development :: Libraries :: Python Modules",
 ]
 dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/sairamelangovan/spark-sizer"
+Repository = "https://github.com/sairamelangovan/spark-sizer"
+"Bug Tracker" = "https://github.com/sairamelangovan/spark-sizer/issues"
 
 [project.optional-dependencies]
 dev = [
@@ -26,10 +38,24 @@ dev = [
     "pytest-cov>=5.0",
     "ruff>=0.4",
     "mypy>=1.10",
+    "build>=1.0",
+    "twine>=5.0",
 ]
 
 [project.scripts]
 spark-sizer = "spark_sizer.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["spark_sizer"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "spark_sizer/",
+    "tests/",
+    "examples/",
+    "README.md",
+    "pyproject.toml",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

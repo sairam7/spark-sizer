@@ -1,7 +1,10 @@
+import math
+
 from ..models import ClusterProfile, DataSource, ScriptAnalysis
 
 _CORES_PER_EXECUTOR = 5  # optimal for HDFS throughput (3-5 threads per core)
 _MEMORY_OVERHEAD_FRACTION = 0.1
+_TARGET_DATA_GB_PER_EXECUTOR = 10.0  # ~2GB/core at 5 cores/executor
 
 
 def recommend_executor_layout(
@@ -25,14 +28,24 @@ def recommend_executor_layout(
     executors_per_node = min(executors_per_node, max(1, max_executors_by_memory))
 
     # Reserve one executor per node for the ApplicationMaster in YARN
-    total_instances = (cluster.num_nodes * executors_per_node) - 1
+    cluster_max = (cluster.num_nodes * executors_per_node) - 1
+
+    # Cap based on data size — no point spinning up more executors than the data warrants.
+    # Account for shuffle expansion (up to 3× for heavy shuffle jobs).
+    total_data_gb = sum(s.size_gb for s in sources)
+    shuffle_multiplier = min(3.0, 1.0 + analysis.shuffle_count * 0.3)
+    effective_data_gb = total_data_gb * shuffle_multiplier
+    data_driven_max = max(1, math.ceil(effective_data_gb / _TARGET_DATA_GB_PER_EXECUTOR))
+
+    total_instances = min(cluster_max, data_driven_max)
     total_instances = max(1, total_instances)
 
-    rationale = (
-        f"{executors_per_node} executors/node × {cluster.num_nodes} nodes, "
-        f"1 reserved for AM, "
-        f"{cores_per_executor} cores each"
+    cap_reason = (
+        f"data-driven cap ({effective_data_gb:.1f}GB effective / {_TARGET_DATA_GB_PER_EXECUTOR}GB per executor)"
+        if data_driven_max < cluster_max
+        else f"{executors_per_node} executors/node × {cluster.num_nodes} nodes, 1 reserved for AM"
     )
+    rationale = f"{total_instances} instances ({cap_reason}), {cores_per_executor} cores each"
     return total_instances, cores_per_executor, rationale
 
 

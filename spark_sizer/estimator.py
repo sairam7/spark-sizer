@@ -136,4 +136,13 @@ class SparkSizer:
                 "Single-node cluster detected — local mode may be more efficient for development."
             )
 
+        cluster_max_executors = cluster.num_nodes * max(1, cluster.cores_per_node // 5) - 1
+        if config.executor_instances < cluster_max_executors * 0.5:
+            idle_executors = cluster_max_executors - config.executor_instances
+            warnings.append(
+                f"Data is small relative to cluster size — {idle_executors} executors would sit idle. "
+                f"Consider running on a smaller cluster ({max(1, cluster.num_nodes // 4)}–{max(2, cluster.num_nodes // 2)} nodes) "
+                "or using dynamic allocation."
+            )
+
         return warnings
