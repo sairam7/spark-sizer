@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "spark-sizer"
-version = "0.1.0"
+version = "0.1.1"
 description = "Estimate ideal Spark configuration from PySpark scripts and data sizes"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -28,9 +28,9 @@ classifiers = [
 dependencies = []
 
 [project.urls]
-Homepage = "https://github.com/sairamelangovan/spark-sizer"
-Repository = "https://github.com/sairamelangovan/spark-sizer"
-"Bug Tracker" = "https://github.com/sairamelangovan/spark-sizer/issues"
+Homepage = "https://github.com/sairam7/spark-sizer"
+Repository = "https://github.com/sairam7/spark-sizer"
+"Bug Tracker" = "https://github.com/sairam7/spark-sizer/issues"
 
 [project.optional-dependencies]
 dev = [
